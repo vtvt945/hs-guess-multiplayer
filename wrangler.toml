@@ -1,0 +1,21 @@
+name = "hs-guess-multiplayer"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 靜態前端（public/）由 Workers Assets 供應，/api/* 先進 Worker
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# 一房一個 Durable Object（SQLite-backed，免費方案可用）
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+[observability]
+enabled = true
