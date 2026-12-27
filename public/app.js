@@ -7,7 +7,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function save(){try{localStorage.setItem('hsmp.session',JSON.stringify(session))}catch{}}
 // canvas 像素遮罩（512x 卡圖座標比例，畫進像素不怕縮放漏出）
 const MASK={cost:[.02,.01,.20,.15],atk:[.02,.83,.20,.16],hp:[.78,.83,.20,.16],race:[.28,.90,.44,.09],name:[.16,.055,.68,.09],text:[.14,.60,.72,.27],set:[.66,.50,.20,.14]};
-function drawCard(cv,imgUrl,masks,crop){
+function drawCard(cv,imgUrl,masks,crop,attempt=0){
   const ctx=cv.getContext('2d'); const im=new Image(); im.crossOrigin='anonymous';
   im.onload=()=>{ if(crop){cv.width=512;cv.height=384;ctx.drawImage(im,64,70,384,288,0,0,512,384);}
     else{cv.width=512;cv.height=512*im.height/im.width;ctx.drawImage(im,0,0,cv.width,cv.height);
@@ -17,9 +17,14 @@ function drawCard(cv,imgUrl,masks,crop){
         ctx.strokeRect(x*cv.width,y*cv.height,w*cv.width,h*cv.height);
         ctx.fillStyle='#ffd700';ctx.font=`bold ${Math.round(cv.height*.045)}px sans-serif`;ctx.textAlign='center';
         ctx.fillText('？',(x+w/2)*cv.width,(y+h/2)*cv.height+cv.height*.016);ctx.fillStyle='#18243b';}} };
-  im.onerror=()=>{cv.width=512;cv.height=640;ctx.fillStyle='#101a2e';ctx.fillRect(0,0,512,640);
-    ctx.fillStyle='#f5eeda';ctx.font='28px sans-serif';ctx.textAlign='center';ctx.fillText('卡圖載入失敗',256,320);};
-  im.src=imgUrl;
+  im.onerror=()=>{ if(attempt<3){ setTimeout(()=>drawCard(cv,imgUrl,masks,crop,attempt+1), 600*(attempt+1)); return; }
+    cv.width=512;cv.height=640;ctx.fillStyle='#101a2e';ctx.fillRect(0,0,512,640);
+    ctx.fillStyle='#f5eeda';ctx.font='28px sans-serif';ctx.textAlign='center';
+    ctx.fillText('卡圖載入失敗',256,300);ctx.font='22px sans-serif';ctx.fillText('點這裡重試',256,345);
+    cv.style.cursor='pointer'; cv.onclick=()=>{cv.onclick=null;cv.style.cursor='';drawCard(cv,imgUrl,masks,crop,0);}; };
+  // 舊題目若帶外部卡圖 URL，改走同源代理
+  const m=String(imgUrl).match(/\/([A-Za-z0-9_]+)\.png(?:\?.*)?$/);
+  im.src=imgUrl.startsWith('/img/')?imgUrl:(m?'/img/'+m[1]+'.png':imgUrl);
 }
 function home(msg=''){
   $('#app').innerHTML=`<h1>爐石戰記猜卡遊戲多人版</h1>
