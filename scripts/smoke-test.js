@@ -1,5 +1,5 @@
-// 本機煙霧測試：需先啟動 server（PORT=3100 node server.js），再 node scripts/smoke-test.js
-const B = process.env.BASE || 'http://localhost:3100';
+// 本機煙霧測試：需先啟動 wrangler dev（預設 http://localhost:8787），再 node scripts/smoke-test.js
+const B = process.env.BASE || 'http://localhost:8787';
 const api = async (n, b={}) => (await fetch(B+'/api/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 (async()=>{
