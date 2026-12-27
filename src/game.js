@@ -21,7 +21,8 @@ const FALLBACK = [
  ['尤格薩倫',10,7,5,'OG','NEUTRAL','MINION','戰吼：隨機施放法術。','OG_134'],['克蘇恩',10,6,6,'OG','NEUTRAL','MINION','戰吼：造成等同攻擊力的傷害。','OG_280'],
  ['書桌小鬼',1,1,3,'SCHOLOMANCE','WARLOCK','MINION','','SCH_147','DEMON'],['先知諾柏多',4,3,6,'SPACE','PRIEST','MINION','','GDB_450','DRAENEI'],
 ].map(a=>({name:a[0],cost:a[1],attack:a[2],health:a[3],set:a[4],cardClass:a[5],type:a[6],text:a[7],id:a[8],race:a[9]||null,rarity:'LEGENDARY'}));
-const img = c => `https://art.hearthstonejson.com/v1/render/latest/zhTW/512x/${c.id}.png`;
+// 卡圖走同源代理 /img/<id>.png：art.hearthstonejson.com 無 CORS header，canvas crossOrigin 會載入失敗
+const img = c => `/img/${c.id}.png`;
 const rnd = a => a[Math.floor(Math.random()*a.length)];
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 function pickOptions(correct, pool, n=4){

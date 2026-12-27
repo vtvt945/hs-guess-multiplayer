@@ -12,6 +12,25 @@ const now = () => Date.now();
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // 卡圖同源代理：只允許固定格式的卡 ID，轉抓 art.hearthstonejson.com 並加 Cache
+    const imgMatch = url.pathname.match(/^\/img\/([A-Za-z0-9_]+)\.png$/);
+    if (imgMatch) {
+      const cache = caches.default;
+      const cacheKey = new Request(url.toString(), request);
+      const hit = await cache.match(cacheKey);
+      if (hit) return hit;
+      let upstream;
+      try { upstream = await fetch(`https://art.hearthstonejson.com/v1/render/latest/zhTW/512x/${imgMatch[1]}.png`); }
+      catch { return new Response('card image upstream error', { status: 502 }); }
+      if (!upstream.ok) return new Response('card image not found', { status: 404 });
+      const res = new Response(upstream.body, { headers: {
+        'Content-Type': upstream.headers.get('Content-Type') || 'image/png',
+        'Cache-Control': 'public, max-age=604800, immutable',
+        'Access-Control-Allow-Origin': '*'
+      }});
+      await cache.put(cacheKey, res.clone());
+      return res;
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     let body = {};
     try { body = await request.json(); } catch {}
